@@ -691,9 +691,6 @@
         <a href="https://vk.ru/elinapasechnik" target="_blank" rel="noopener" class="border border-gold/40 hover:border-gold px-4 py-2.5 rounded-full text-goldLight transition">
           ВКонтакте
         </a>
-        <a href="https://vk.ru/elinapasechnik" target="_blank" rel="noopener" class="border border-gold/40 hover:border-gold px-4 py-2.5 rounded-full text-goldLight transition">
-          Заказчикам в ВК
-        </a>
         <a href="https://web.max.ru/" target="_blank" rel="noopener" onclick="openPersonalMax(event)" class="personal-max-link border border-gold/40 hover:border-gold px-4 py-2.5 rounded-full text-goldLight transition">
           Написать в MAX: +7 (999) 908-54-58
         </a>
@@ -1022,7 +1019,7 @@
     const TG_BOT_TOKEN = '8962021789:AAEfzn63bp5JuaiZAc-dLwFfaCMWeRu0Qkg';
     const TG_CHAT_ID = '57473050';
     const BACKUP_EMAIL = 'echarri@mail.ru';
-    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxvr3-YQCb6mudHDTdYH7broiyzAkEcM1CjnS1abb2YdtKCUXqHjEeZ2Eh9vrtY_j0GiQ/exec';
+    const GOOGLE_SCRIPT_URL = '';
     const MAX_BOT_TOKEN = 'f9LHodD0cOLGeaYy8TzD_3zw8aVzz6WsY9Naa8PpMCCxyju4prOgVIawjMhnxSV63RgHPpZLGhNXn0navnj8';
 
     function openModal(title) {
@@ -1085,7 +1082,7 @@
       });
     }
 
-    // 1. Отправка через Google Cloud шлюз (доставляет в ТГ, почту и бот MAX)
+    // 1. Отправка через Google Cloud шлюз (отключено)
     async function sendViaGoogleScript(text, target, name, contact) {
       if (!GOOGLE_SCRIPT_URL) return false;
       const chatId = TG_CHAT_ID.trim();
