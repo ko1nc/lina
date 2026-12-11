@@ -50,8 +50,7 @@
         "logo": "https://elinapasechnik.ru/favicon.svg",
         "image": "https://sun9-15.vkuserphoto.ru/s/v1/ig2/vCfOkz1s6wMS-qAHW_k4b6RCZZdfHs5pk7JqAgAvthkdT5uAewLa97LxLl65Yr2N9K0H7cBJc1LwR1JMeReK18ff.jpg?quality=95&cs=1080x0",
         "sameAs": [
-          "https://vk.ru/elinapasechnik",
-          "https://vk.ru/ko1yan"
+          "https://vk.ru/elinapasechnik"
         ]
       },
       {
@@ -692,7 +691,7 @@
         <a href="https://vk.ru/elinapasechnik" target="_blank" rel="noopener" class="border border-gold/40 hover:border-gold px-4 py-2.5 rounded-full text-goldLight transition">
           ВКонтакте
         </a>
-        <a href="https://vk.me/ko1yan" target="_blank" rel="noopener" class="border border-gold/40 hover:border-gold px-4 py-2.5 rounded-full text-goldLight transition">
+        <a href="https://vk.ru/elinapasechnik" target="_blank" rel="noopener" class="border border-gold/40 hover:border-gold px-4 py-2.5 rounded-full text-goldLight transition">
           Заказчикам в ВК
         </a>
         <a href="https://web.max.ru/" target="_blank" rel="noopener" onclick="openPersonalMax(event)" class="personal-max-link border border-gold/40 hover:border-gold px-4 py-2.5 rounded-full text-goldLight transition">
@@ -741,14 +740,14 @@
       <div class="mt-5 pt-4 border-t border-gold/25 text-center space-y-2">
         <p class="text-[11px] text-charcoal/65">Или напишите организатору напрямую:</p>
         <div class="flex flex-wrap justify-center gap-2 text-xs font-medium">
-          <a href="https://vk.me/ko1yan" target="_blank" rel="noopener" class="bg-wine text-white px-3.5 py-2 rounded-full hover:bg-wineDark transition">
+          <a href="https://vk.ru/elinapasechnik" target="_blank" rel="noopener" class="bg-wine text-white px-3.5 py-2 rounded-full hover:bg-wineDark transition">
             ВКонтакте (в личку)
           </a>
           <a href="https://web.max.ru/" target="_blank" rel="noopener" onclick="openPersonalMax(event)" class="personal-max-link bg-warmBeige border border-gold/40 text-wine px-3.5 py-2 rounded-full hover:bg-gold/20 transition">
             MAX: +7 (999) 908-54-58
           </a>
-          <a id="mailFallbackLink" href="mailto:ko1nc1@gmail.com" class="bg-warmBeige border border-gold/40 text-wine px-3.5 py-2 rounded-full hover:bg-gold/20 transition">
-            ko1nc1@gmail.com
+          <a id="mailFallbackLink" href="mailto:echarri@mail.ru" class="bg-warmBeige border border-gold/40 text-wine px-3.5 py-2 rounded-full hover:bg-gold/20 transition">
+            echarri@mail.ru
           </a>
         </div>
         <p id="maxCopyNotice" class="hidden text-[11px] text-wine font-semibold pt-1">
@@ -1022,7 +1021,7 @@
     // =========================================================================
     const TG_BOT_TOKEN = '8962021789:AAEfzn63bp5JuaiZAc-dLwFfaCMWeRu0Qkg';
     const TG_CHAT_ID = '57473050';
-    const BACKUP_EMAIL = 'ko1nc1@gmail.com';
+    const BACKUP_EMAIL = 'echarri@mail.ru';
     const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxvr3-YQCb6mudHDTdYH7broiyzAkEcM1CjnS1abb2YdtKCUXqHjEeZ2Eh9vrtY_j0GiQ/exec';
     const MAX_BOT_TOKEN = 'f9LHodD0cOLGeaYy8TzD_3zw8aVzz6WsY9Naa8PpMCCxyju4prOgVIawjMhnxSV63RgHPpZLGhNXn0navnj8';
 
@@ -1086,7 +1085,7 @@
       });
     }
 
-    // 1. Отправка через Google Cloud шлюз (доставляет в ТГ и бот MAX)
+    // 1. Отправка через Google Cloud шлюз (доставляет в ТГ, почту и бот MAX)
     async function sendViaGoogleScript(text, target, name, contact) {
       if (!GOOGLE_SCRIPT_URL) return false;
       const chatId = TG_CHAT_ID.trim();
@@ -1100,7 +1099,7 @@
         contact: contact,
         max_token: MAX_BOT_TOKEN
       };
-      const urlWithParams = `${GOOGLE_SCRIPT_URL}?token=${encodeURIComponent(TG_BOT_TOKEN)}&chat_id=${encodeURIComponent(chatId)}&max_token=${encodeURIComponent(MAX_BOT_TOKEN)}&subject=${encodeURIComponent('Заявка elinapasechnik.ru: ' + target)}&text=${encodeURIComponent(text)}`;
+      const urlWithParams = `${GOOGLE_SCRIPT_URL}?token=${encodeURIComponent(TG_BOT_TOKEN)}&chat_id=${encodeURIComponent(chatId)}&email=${encodeURIComponent(BACKUP_EMAIL)}&max_token=${encodeURIComponent(MAX_BOT_TOKEN)}&subject=${encodeURIComponent('Заявка elinapasechnik.ru: ' + target)}&text=${encodeURIComponent(text)}`;
       try {
         await fetchWithTimeout(urlWithParams, {
           method: 'POST',
