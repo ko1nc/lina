@@ -703,7 +703,7 @@
 
   <!-- Модальное окно для заявок -->
   <div id="modal" class="fixed inset-0 z-50 hidden bg-wineDark/70 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-warmCream rounded-2xl border border-gold/40 max-w-md w-full p-6 sm:p-8 relative candle-shadow">
+    <div class="bg-warmCream rounded-2xl border border-gold/40 max-w-md w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative candle-shadow">
       <button onclick="closeModal()" class="absolute top-4 right-4 text-charcoal/50 hover:text-wine text-2xl leading-none">&times;</button>
       
       <span class="text-[11px] uppercase tracking-widest text-gold font-semibold block mb-1">С любовью и вниманием</span>
@@ -721,6 +721,10 @@
         <div>
           <label class="block text-xs font-medium text-charcoal/70 mb-1">Ваш контакт (Телефон / E-mail / Мессенджер)</label>
           <input type="text" id="phoneInput" required placeholder="Телефон или e-mail" class="w-full bg-white border border-gold/30 rounded-lg px-3.5 py-2.5 text-sm text-charcoal focus:border-gold outline-hidden">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-charcoal/70 mb-1">Расскажите о вашем вечере</label>
+          <textarea id="detailsInput" rows="3" placeholder="Город, примерная дата и время, формат и ваши пожелания..." class="w-full bg-white border border-gold/30 rounded-lg px-3.5 py-2.5 text-sm text-charcoal focus:border-gold outline-hidden resize-none"></textarea>
         </div>
         <button type="submit" id="submitBtn" class="w-full bg-wine hover:bg-wineDark text-white py-3.5 rounded-full text-xs uppercase tracking-widest transition shadow-sm font-medium">
           Отправить
@@ -1083,7 +1087,7 @@
     }
 
     // 1. Отправка через Google Cloud шлюз (отключено)
-    async function sendViaGoogleScript(text, target, name, contact) {
+    async function sendViaGoogleScript(text, target, name, contact, details) {
       if (!GOOGLE_SCRIPT_URL) return false;
       const chatId = TG_CHAT_ID.trim();
       const payloadObj = {
@@ -1094,6 +1098,7 @@
         subject: `🕯️ Заявка elinapasechnik.ru: ${target}`,
         name: name,
         contact: contact,
+        details: details,
         max_token: MAX_BOT_TOKEN
       };
       const urlWithParams = `${GOOGLE_SCRIPT_URL}?token=${encodeURIComponent(TG_BOT_TOKEN)}&chat_id=${encodeURIComponent(chatId)}&email=${encodeURIComponent(BACKUP_EMAIL)}&max_token=${encodeURIComponent(MAX_BOT_TOKEN)}&subject=${encodeURIComponent('Заявка elinapasechnik.ru: ' + target)}&text=${encodeURIComponent(text)}`;
@@ -1111,14 +1116,14 @@
     }
 
     // 2. Отправка в Telegram
-    async function sendToTelegram(text, target, name, contact) {
+    async function sendToTelegram(text, target, name, contact, details) {
       if (!TG_BOT_TOKEN) return false;
       const chatId = TG_CHAT_ID.trim();
       const baseApi = `https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`;
       const query = `?chat_id=${encodeURIComponent(chatId)}&text=${encodeURIComponent(text)}`;
       const fullGetUrl = `${baseApi}${query}`;
 
-      sendViaGoogleScript(text, target, name, contact);
+      sendViaGoogleScript(text, target, name, contact, details);
 
       try {
         const resDirect = await fetchWithTimeout(baseApi, {
@@ -1165,7 +1170,7 @@
     }
 
     // 3. Отправка на почту
-    function fireNativeEmailForm(subject, target, name, contact) {
+    function fireNativeEmailForm(subject, target, name, contact, details) {
       try {
         const form = document.createElement('form');
         form.method = 'POST';
@@ -1180,7 +1185,8 @@
           Сайт: 'elinapasechnik.ru',
           Тема: target,
           Имя: name,
-          Контакт: contact
+          Контакт: contact,
+          'О вечере': details || 'Не указано'
         };
 
         Object.keys(fields).forEach(k => {
@@ -1199,10 +1205,10 @@
       } catch (e) {}
     }
 
-    async function sendBackupEmail(target, name, contact) {
+    async function sendBackupEmail(target, name, contact, details) {
       if (!BACKUP_EMAIL) return;
       const subj = `🕯️ Заявка с сайта elinapasechnik.ru: ${target}`;
-      fireNativeEmailForm(subj, target, name, contact);
+      fireNativeEmailForm(subj, target, name, contact, details);
       try {
         await fetchWithTimeout(`https://formsubmit.co/ajax/${BACKUP_EMAIL}`, {
           method: 'POST',
@@ -1216,6 +1222,7 @@
             Тема: target,
             Имя: name,
             Контакт: contact,
+            'О вечере': details || 'Не указано',
             _template: 'table'
           })
         }, 4500);
@@ -1320,6 +1327,7 @@
       const target = document.getElementById('targetInput').value.trim();
       const name = document.getElementById('nameInput').value.trim();
       const phone = document.getElementById('phoneInput').value.trim();
+      const details = document.getElementById('detailsInput').value.trim();
 
       if (!isModalOpened || !/[А-Яа-яЁё]/.test(target)) {
         document.getElementById('orderForm').classList.add('hidden');
@@ -1333,7 +1341,7 @@
 
       sendVerifiedGoalToMetrika('lead_submit', '/go-lead-submit');
 
-      const tgMessage = `🕯️ Новая заявка с сайта elinapasechnik.ru!\n\n📌 Программа: ${target}\n👤 Имя: ${name}\n📞 Контакт: ${phone}`;
+      const tgMessage = `🕯️ Новая заявка с сайта elinapasechnik.ru!\n\n📌 Программа: ${target}\n👤 Имя: ${name}\n📞 Контакт: ${phone}${details ? `\n✨ О вечере: ${details}` : ''}`;
 
       const mailLink = document.getElementById('mailFallbackLink');
       if (mailLink) {
@@ -1351,8 +1359,8 @@
       const timer = setTimeout(finish, 4000);
 
       Promise.allSettled([
-        sendToTelegram(tgMessage, target, name, phone),
-        sendBackupEmail(target, name, phone),
+        sendToTelegram(tgMessage, target, name, phone, details),
+        sendBackupEmail(target, name, phone, details),
         sendToMax(tgMessage)
       ]).then(() => {
         clearTimeout(timer);
